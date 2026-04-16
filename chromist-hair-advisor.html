@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Chromist — Hair Colour Advisor</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,500;0,600;1,300;1,500&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    :root {
+      --cream: #FAF8F4;
+      --parchment: #F3EFE6;
+      --white: #FFFFFF;
+      --ink: #1A1916;
+      --ink-70: rgba(26,25,22,0.70);
+      --ink-40: rgba(26,25,22,0.40);
+      --ink-15: rgba(26,25,22,0.15);
+      --ink-07: rgba(26,25,22,0.07);
+      --gold: #A87530;
+      --gold-pale: #F5EADA;
+      --gold-mid: #C49050;
+      --terra: #B05A35;
+      --terra-pale: #F6EBE3;
+      --sage: #4A7A5A;
+      --sage-pale: #E6F0EA;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 18px;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--cream);
+      color: var(--ink);
+      font-family: 'DM Sans', -apple-system, sans-serif;
+      font-size: 15px;
+      line-height: 1.6;
+      min-height: 100dvh;
+    }
+
+    /* ─── Header ─── */
+    .site-header {
+      background: var(--ink);
+      padding: 40px 20px 28px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .site-header::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(
+        45deg, transparent, transparent 60px,
+        rgba(255,255,255,0.012) 60px, rgba(255,255,255,0.012) 61px
+      );
+    }
+
+    .logo {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 44px;
+      font-weight: 300;
+      font-style: italic;
+      letter-spacing: 0.08em;
+      color: var(--cream);
+      position: relative;
+    }
+
+    .logo em {
+      color: var(--gold-mid);
+      font-style: normal;
+    }
+
+    .tagline {
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: rgba(250,248,244,0.35);
+      margin-top: 6px;
+      position: relative;
+    }
+
+    /* ─── Layout ─── */
+    .main {
+      max-width: 580px;
+      margin: 0 auto;
+      padding: 24px 16px 60px;
+    }
+
+    .card {
+      background: var(--white);
+      border: 1px solid var(--ink-15);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      margin-bottom: 14px;
+    }
+
+    .card-label {
+      font-size: 9.5px;
+      font-weight: 500;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: var(--ink-40);
+      margin-bottom: 14px;
+    }
+
+    /* ─── API Key ─── */
+    .api-wrap {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .api-input {
+      flex: 1;
+      height: 42px;
+      border: 1px solid var(--ink-15);
+      border-radius: var(--radius-sm);
+      padding: 0 14px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px;
+      color: var(--ink);
+      background: var(--cream);
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    .api-input:focus { border-color: var(--gold); }
+
+    .api-input::placeholder { color: var(--ink-40); }
+
+    .vis-toggle {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-40);
+      cursor: pointer;
+      padding: 6px 0;
+      white-space: nowrap;
+      user-select: none;
+    }
+
+    .api-hint {
+      font-size: 11px;
+      color: var(--ink-40);
+      margin-top: 8px;
+      line-height: 1.5;
+    }
+
+    .api-hint a { color: var(--gold); }
+
+    /* ─── Brand Pills ─── */
+    .brand-track {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .brand-track::-webkit-scrollbar { display: none; }
+
+    .brand-pill {
+      flex-shrink: 0;
+      border: 1px solid var(--ink-15);
+      border-radius: 100px;
+      padding: 9px 16px;
+      cursor: pointer;
+      user-select: none;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+      background: var(--cream);
+    }
+
+    .brand-pill:active { transform: scale(0.97); }
+
+    .brand-pill.active {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: var(--cream);
+    }
+
+    .bp-name {
+      font-size: 13px;
+      font-weight: 500;
+      white-space: nowrap;
+      line-height: 1.3;
+    }
+
+    .bp-code {
+      font-size: 10px;
+      color: var(--ink-40);
+      white-space: nowrap;
+      font-family: 'DM Sans', monospace;
+    }
+
+    .brand-pill.active .bp-code { color: rgba(250,248,244,0.45); }
+
+    /* Brand notation detail */
+    .brand-detail {
+      margin-top: 12px;
+      padding: 10px 14px;
+      background: var(--gold-pale);
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      color: var(--ink-70);
+      display: none;
+    }
+
+    .brand-detail.visible { display: block; }
+
+    .bd-name {
+      font-weight: 500;
+      color: var(--ink);
+    }
+
+    /* ─── Photo upload ─── */
+    .photo-cols {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .photo-col-label {
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink-40);
+      text-align: center;
+      margin-bottom: 8px;
+    }
+
+    .photo-zone {
+      aspect-ratio: 3/4;
+      border: 1.5px dashed var(--ink-15);
+      border-radius: var(--radius-md);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: border-color 0.15s;
+      overflow: hidden;
+      position: relative;
+      background: var(--parchment);
+    }
+
+    .photo-zone:active { opacity: 0.8; }
+    .photo-zone.filled { border-color: var(--ink-40); border-style: solid; }
+
+    .photo-zone img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .pz-icon {
+      opacity: 0.25;
+      margin-bottom: 10px;
+      flex-shrink: 0;
+    }
+
+    .pz-text {
+      font-size: 11px;
+      color: var(--ink-40);
+      text-align: center;
+      padding: 0 12px;
+      line-height: 1.5;
+    }
+
+    .pz-overlay {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: linear-gradient(transparent, rgba(26,25,22,0.65));
+      padding: 24px 8px 10px;
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+
+    .photo-zone.filled .pz-overlay { opacity: 1; }
+
+    .pz-change {
+      font-size: 10px;
+      font-weight: 500;
+      color: #fff;
+      text-align: center;
+      letter-spacing: 0.1em;
+    }
+
+    input[type="file"] { display: none; }
+
+    /* ─── Analyse button ─── */
+    .analyse-btn {
+      width: 100%;
+      height: 54px;
+      background: var(--ink);
+      color: var(--cream);
+      border: none;
+      border-radius: var(--radius-md);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 15px;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      transition: opacity 0.15s, transform 0.1s;
+      margin-top: 6px;
+    }
+
+    .analyse-btn:disabled { opacity: 0.25; cursor: not-allowed; }
+    .analyse-btn:not(:disabled):hover { opacity: 0.82; }
+    .analyse-btn:not(:disabled):active { transform: scale(0.98); }
+
+    /* ─── Loading ─── */
+    .loading-card {
+      display: none;
+      background: var(--white);
+      border: 1px solid var(--ink-15);
+      border-radius: var(--radius-lg);
+      padding: 36px 20px;
+      text-align: center;
+      margin-top: 14px;
+    }
+
+    .loading-card.visible { display: block; }
+
+    .dots {
+      display: flex;
+      gap: 7px;
+      justify-content: center;
+      margin-bottom: 18px;
+    }
+
+    .dot {
+      width: 9px; height: 9px;
+      border-radius: 50%;
+      background: var(--gold);
+      animation: blink 1.4s ease-in-out infinite;
+    }
+
+    .dot:nth-child(2) { animation-delay: 0.22s; }
+    .dot:nth-child(3) { animation-delay: 0.44s; }
+
+    @keyframes blink {
+      0%, 80%, 100% { opacity: 0.2; transform: scale(0.75); }
+      40% { opacity: 1; transform: scale(1); }
+    }
+
+    .loading-label {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 18px;
+      font-weight: 300;
+      color: var(--ink-40);
+    }
+
+    /* ─── Error ─── */
+    .error-card {
+      display: none;
+      background: #FFF5F5;
+      border: 1px solid rgba(180,50,50,0.18);
+      border-radius: var(--radius-lg);
+      padding: 16px 20px;
+      font-size: 13px;
+      color: #7A2020;
+      margin-top: 14px;
+      line-height: 1.6;
+    }
+
+    .error-card.visible { display: block; }
+
+    /* ─── Results ─── */
+    .results-card {
+      display: none;
+      background: var(--white);
+      border: 1px solid var(--ink-15);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      margin-top: 14px;
+    }
+
+    .results-card.visible { display: block; }
+
+    .results-head {
+      background: var(--ink);
+      padding: 22px 20px;
+    }
+
+    .rh-eyebrow {
+      font-size: 9px;
+      font-weight: 500;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: rgba(250,248,244,0.35);
+      margin-bottom: 6px;
+    }
+
+    .rh-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 28px;
+      font-weight: 300;
+      font-style: italic;
+      color: var(--cream);
+      line-height: 1.2;
+    }
+
+    .rh-brand {
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      color: var(--gold-mid);
+      margin-top: 6px;
+    }
+
+    .results-body { padding: 4px 0; }
+
+    .rb-section {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--ink-07);
+    }
+
+    .rb-section:last-child { border-bottom: none; }
+
+    .rb-label {
+      font-size: 9.5px;
+      font-weight: 500;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--ink-40);
+      margin-bottom: 8px;
+    }
+
+    .rb-text {
+      font-size: 14px;
+      line-height: 1.7;
+      color: var(--ink);
+    }
+
+    .rb-text strong { font-weight: 500; }
+
+    /* Formula box */
+    .formula-box {
+      background: var(--gold-pale);
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+      margin-top: 4px;
+    }
+
+    .formula-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding: 5px 0;
+      border-bottom: 1px solid rgba(168,117,48,0.12);
+      gap: 8px;
+    }
+
+    .formula-row:last-child { border-bottom: none; }
+
+    .fr-label {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink);
+      flex: 1;
+    }
+
+    .fr-code {
+      font-size: 13px;
+      font-family: 'DM Sans', monospace;
+      color: var(--gold);
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    /* Developer badge */
+    .dev-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--terra-pale);
+      color: var(--terra);
+      border-radius: 100px;
+      padding: 6px 14px;
+      font-size: 13px;
+      font-weight: 500;
+      margin-top: 8px;
+    }
+
+    /* Warning box */
+    .warn-box {
+      background: #FFFBF0;
+      border-left: 3px solid #D09030;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      padding: 12px 14px;
+      font-size: 13px;
+      line-height: 1.65;
+      color: var(--ink);
+      margin-top: 4px;
+    }
+
+    /* Toner */
+    .toner-box {
+      background: var(--sage-pale);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      font-size: 13px;
+      line-height: 1.65;
+      color: var(--ink);
+      margin-top: 4px;
+    }
+
+    /* Disclaimer */
+    .disclaimer {
+      margin-top: 20px;
+      padding: 0 4px;
+      font-size: 11px;
+      color: var(--ink-40);
+      line-height: 1.6;
+      text-align: center;
+    }
+
+    /* Reset button */
+    .reset-btn {
+      width: 100%;
+      height: 44px;
+      background: transparent;
+      color: var(--ink-40);
+      border: 1px solid var(--ink-15);
+      border-radius: var(--radius-md);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px;
+      font-weight: 400;
+      cursor: pointer;
+      margin-top: 14px;
+      transition: border-color 0.15s, color 0.15s;
+    }
+
+    .reset-btn:hover { border-color: var(--ink-40); color: var(--ink-70); }
+  </style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="logo">Chr<em>o</em>mist</div>
+  <div class="tagline">Professional Hair Colour Advisor</div>
+</header>
+
+<main class="main">
+
+  <!-- API Key -->
+  <div class="card">
+    <div class="card-label">Anthropic API Key</div>
+    <div class="api-wrap">
+      <input class="api-input" type="password" id="apiKey" placeholder="sk-ant-api03-..." autocomplete="off" spellcheck="false">
+      <span class="vis-toggle" id="visToggle" onclick="toggleVis()">Show</span>
+    </div>
+    <div class="api-hint">
+      Your key is never stored and stays on your device.<br>
+      Get a key at <a href="https://console.anthropic.com" target="_blank">console.anthropic.com</a>
+    </div>
+  </div>
+
+  <!-- Brand -->
+  <div class="card">
+    <div class="card-label">Colour Brand</div>
+    <div class="brand-track" id="brandTrack"></div>
+    <div class="brand-detail" id="brandDetail">
+      <span class="bd-name" id="bdName"></span> — <span id="bdNotation"></span>
+    </div>
+  </div>
+
+  <!-- Photos -->
+  <div class="card">
+    <div class="card-label">Hair Photos</div>
+    <div class="photo-cols">
+      <div>
+        <div class="photo-col-label">Current</div>
+        <div class="photo-zone" id="zone-current" onclick="pickPhoto('current')">
+          <svg class="pz-icon" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+            <circle cx="12" cy="13" r="4"/>
+          </svg>
+          <div class="pz-text">Tap to take or upload photo</div>
+          <div class="pz-overlay"><div class="pz-change">Change</div></div>
+        </div>
+        <input type="file" id="file-current" accept="image/*" onchange="loadPhoto('current',this)">
+      </div>
+      <div>
+        <div class="photo-col-label">Desired</div>
+        <div class="photo-zone" id="zone-desired" onclick="pickPhoto('desired')">
+          <svg class="pz-icon" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/><path d="M12 8v8m-4-4h8"/>
+          </svg>
+          <div class="pz-text">Tap to upload inspiration photo</div>
+          <div class="pz-overlay"><div class="pz-change">Change</div></div>
+        </div>
+        <input type="file" id="file-desired" accept="image/*" onchange="loadPhoto('desired',this)">
+      </div>
+    </div>
+  </div>
+
+  <button class="analyse-btn" id="analyseBtn" onclick="analyse()" disabled>Analyse Colour →</button>
+
+  <div class="loading-card" id="loadingCard">
+    <div class="dots">
+      <div class="dot"></div>
+      <div class="dot"></div>
+      <div class="dot"></div>
+    </div>
+    <div class="loading-label">Formulating your colour prescription…</div>
+  </div>
+
+  <div class="error-card" id="errorCard"></div>
+
+  <!-- Results -->
+  <div class="results-card" id="resultsCard">
+    <div class="results-head">
+      <div class="rh-eyebrow">Colour Analysis Complete</div>
+      <div class="rh-title">Your Colour Formula</div>
+      <div class="rh-brand" id="rhBrand"></div>
+    </div>
+    <div class="results-body" id="resultsBody"></div>
+  </div>
+
+  <button class="reset-btn" id="resetBtn" style="display:none" onclick="resetAll()">Start New Analysis</button>
+
+  <div class="disclaimer" id="disclaimer" style="display:none">
+    Always perform a patch test 48hrs before colouring. Results are advisory — consult a licensed colourist for significant chemical services. Chromist is not liable for outcomes.
+  </div>
+
+</main>
+
+<script>
+const BRANDS = [
+  {
+    id: 'wella', name: 'Wella', full: 'Wella Professionals',
+    notation: 'Slash notation', example: '7/34',
+    desc: 'Numbers separated by slash. First number = base level (1–10), numbers after slash = tonal codes.',
+    examples: ['7/34', '9/16', '10/1', '6/0', '8/43']
+  },
+  {
+    id: 'loreal', name: "L'Oréal", full: "L'Oréal Professionnel (INOA / Majirel)",
+    notation: 'Dot notation', example: '7.34',
+    desc: 'Numbers separated by a dot. Same structure as slash — base level then tonal codes.',
+    examples: ['7.34', '9.1', '6.0', '8.43', '10.21']
+  },
+  {
+    id: 'schwarzkopf', name: 'Schwarzkopf', full: 'Schwarzkopf IGORA Royal',
+    notation: 'Dash notation', example: '7-34',
+    desc: 'Numbers separated by a dash. Mirrors Wella/L\'Oréal structure but uses a hyphen.',
+    examples: ['7-34', '9-1', '6-00', '8-43', '10-4']
+  },
+  {
+    id: 'redken', name: 'Redken', full: 'Redken Shades EQ',
+    notation: 'Alpha-numeric (level + letter codes)', example: '7Av',
+    desc: 'Level number followed by letter codes for reflect: N=Neutral, G=Gold, A=Ash, R=Red, V=Violet, Av=Ash-Violet, AA=Double Ash, RR=Double Red, WG=Warm Gold.',
+    examples: ['7N', '7Av', '8AA', '9GI', '6RR', '7WG']
+  },
+  {
+    id: 'goldwell', name: 'Goldwell', full: 'Goldwell Topchic',
+    notation: 'Level + letter codes', example: '7GB',
+    desc: 'Level number + letter code for tone. N=Natural, G=Gold, B=Beige, K=Copper, R=Red, A=Ash. Can stack modifiers e.g. @BS (Blonde Sculpting) or @RR (Red Mix).',
+    examples: ['7N', '7GB', '8KG', '10G', '6NA', '7RR']
+  },
+  {
+    id: 'matrix', name: 'Matrix', full: 'Matrix SoColor / Color Sync',
+    notation: 'Level + letter codes', example: '7MA',
+    desc: 'Level followed by letter codes. N=Neutral, A=Ash, G=Gold, R=Red, RV=Red-Violet, MA=Mocha-Ash, BC=Bronze-Copper, MV=Mocha-Violet.',
+    examples: ['7N', '7A', '7MA', '8BC', '9RV', '6MV']
+  },
+  {
+    id: 'joico', name: 'Joico', full: 'Joico LumiShine',
+    notation: 'Level + letter codes', example: '7NN',
+    desc: 'Level + letters. N/NN=Natural, NW=Natural-Warm, A=Ash, RV=Red-Violet, R=Red, G=Gold, B=Beige, V=Violet.',
+    examples: ['7NN', '7NW', '8A', '6RV', '9B', '7G']
+  },
+  {
+    id: 'pravana', name: 'Pravana', full: 'Pravana ChromaSilk',
+    notation: 'Level + letter codes', example: '7RV',
+    desc: 'Level + letters. N=Natural, A=Ash, G=Gold, C=Copper, R=Red, RV=Red-Violet, V=Violet, B=Blue-Ash.',
+    examples: ['7N', '7A', '7RV', '8G', '6C', '9B']
+  },
+  {
+    id: 'paul_mitchell', name: 'Paul Mitchell', full: 'Paul Mitchell The Color',
+    notation: 'Level + letter codes', example: '7WA',
+    desc: 'Level + letters. N=Natural, WN=Warm-Natural, WA=Warm-Ash, A=Ash, AG=Ash-Gold, RR=Red-Red, V=Violet, BV=Blue-Violet.',
+    examples: ['7N', '7WA', '8AG', '6RR', '9BV', '7A']
+  },
+  {
+    id: 'kenra', name: 'Kenra', full: 'Kenra Platinum Silkén',
+    notation: 'Level + letter / number codes', example: '7N',
+    desc: 'Level number + single letters or numbers. N=Natural, A=Ash, G=Gold, C=Copper, R=Red, RG=Red-Gold, B=Blonde (high-lift). Some lines use dot notation like 7.1.',
+    examples: ['7N', '7A', '7.1', '8G', '9C', '10B']
+  },
+];
+
+let selBrand = null;
+let photos = { current: null, desired: null };
+
+// ─── Build brand pills ───
+const track = document.getElementById('brandTrack');
+BRANDS.forEach(b => {
+  const pill = document.createElement('div');
+  pill.className = 'brand-pill';
+  pill.id = 'pill-' + b.id;
+  pill.innerHTML = `<div class="bp-name">${b.name}</div><div class="bp-code">${b.example}</div>`;
+  pill.addEventListener('click', () => selectBrand(b));
+  track.appendChild(pill);
+});
+
+function selectBrand(b) {
+  selBrand = b;
+  document.querySelectorAll('.brand-pill').forEach(p => p.classList.remove('active'));
+  document.getElementById('pill-' + b.id).classList.add('active');
+  document.getElementById('bdName').textContent = b.full;
+  document.getElementById('bdNotation').textContent = b.desc;
+  document.getElementById('brandDetail').classList.add('visible');
+  checkReady();
+}
+
+// ─── Photo handling ───
+function pickPhoto(type) {
+  document.getElementById('file-' + type).click();
+}
+
+function loadPhoto(type, input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    photos[type] = e.target.result;
+    const zone = document.getElementById('zone-' + type);
+    const existing = zone.querySelector('img');
+    if (existing) existing.remove();
+    const img = document.createElement('img');
+    img.src = e.target.result;
+    img.alt = type + ' hair';
+    zone.insertBefore(img, zone.firstChild);
+    zone.classList.add('filled');
+    checkReady();
+  };
+  reader.readAsDataURL(file);
+}
+
+// ─── Readiness check ───
+function checkReady() {
+  const key = document.getElementById('apiKey').value.trim();
+  const ready = key && selBrand && photos.current && photos.desired;
+  document.getElementById('analyseBtn').disabled = !ready;
+}
+
+document.getElementById('apiKey').addEventListener('input', checkReady);
+
+function toggleVis() {
+  const inp = document.getElementById('apiKey');
+  const tog = document.getElementById('visToggle');
+  inp.type = inp.type === 'password' ? 'text' : 'password';
+  tog.textContent = inp.type === 'password' ? 'Show' : 'Hide';
+}
+
+// ─── Analyse ───
+async function analyse() {
+  const apiKey = document.getElementById('apiKey').value.trim();
+  const brand = selBrand;
+
+  setLoading(true);
+  hide('resultsCard');
+  hide('errorCard');
+  hide('resetBtn');
+  hide('disclaimer');
+
+  const sys = `You are a master hair colourist with 20 years of salon experience. Your role is to analyse two hair photos — current vs desired — and produce a precise, professional colour prescription.
+
+CRITICAL: Use ONLY ${brand.full} products and their exact notation system throughout.
+${brand.full} notation: ${brand.notation} (e.g. ${brand.examples.join(', ')})
+${brand.desc}
+
+Structure your response with EXACTLY these section headers (bold, as shown):
+
+**Current Hair Analysis**
+State: base level (1–10), current tones/reflects, porosity (low/normal/high/extreme), condition, and whether there is previous chemical colour present.
+
+**Target Analysis**
+State: desired level, desired tones/reflects, and whether this requires lift, deposit, or both.
+
+**Colour Formula**
+List each product required with its exact ${brand.full} code and amount in grams. Include primary colour, any corrector or booster, and the developer. Format each line as: [Product name & code]: [amount]g
+
+**Developer / Peroxide**
+State the volume (10vol, 20vol, 30vol, or 40vol) and % equivalent. Explain briefly why this volume.
+
+**Application Method**
+Section-by-section guidance: where to start, how to apply, mid-lengths/ends vs roots if applicable.
+
+**Processing Time**
+Minutes under natural heat, minutes with accelerator/cap, how to check readiness.
+
+**Toner Recommendation**
+If needed: exact ${brand.full} toner code, developer volume, and processing time. If no toner needed, state why.
+
+**Important Warnings**
+Cover: whether goal is achievable in one session, damage risk level, strand test advice, any contraindications.
+
+Be specific. Use real product codes. Prioritise hair health. If a goal is unrealistic in one session, say so clearly.`;
+
+  const getB64 = (dataUrl) => ({
+    data: dataUrl.split(',')[1],
+    media_type: dataUrl.split(':')[1].split(';')[0]
+  });
+
+  const cur = getB64(photos.current);
+  const des = getB64(photos.desired);
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': apiKey,
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-direct-browser-access': 'true'
+      },
+      body: JSON.stringify({
+        model: 'claude-opus-4-5',
+        max_tokens: 2200,
+        system: sys,
+        messages: [{
+          role: 'user',
+          content: [
+            { type: 'image', source: { type: 'base64', media_type: cur.media_type, data: cur.data } },
+            { type: 'text', text: 'PHOTO 1 — This is the client\'s CURRENT hair colour.' },
+            { type: 'image', source: { type: 'base64', media_type: des.media_type, data: des.data } },
+            { type: 'text', text: `PHOTO 2 — This is the DESIRED/TARGET colour. Please produce a complete ${brand.full} colour prescription using ${brand.notation} notation.` }
+          ]
+        }]
+      })
+    });
+
+    const data = await res.json();
+    if (data.error) throw new Error(data.error.message);
+
+    const text = data.content.filter(b => b.type === 'text').map(b => b.text).join('\n');
+    renderResults(text, brand);
+    show('resetBtn');
+    show('disclaimer');
+
+  } catch(err) {
+    const box = document.getElementById('errorCard');
+    box.innerHTML = `<strong>Something went wrong.</strong><br>${sanitize(err.message)}<br><br>Check your API key is valid and try again.`;
+    show('errorCard');
+  } finally {
+    setLoading(false);
+  }
+}
+
+// ─── Render results ───
+function renderResults(text, brand) {
+  document.getElementById('rhBrand').textContent = brand.full + '  ·  ' + brand.notation;
+
+  const SECTIONS = [
+    { key: 'Current Hair Analysis', type: 'plain' },
+    { key: 'Target Analysis', type: 'plain' },
+    { key: 'Colour Formula', type: 'formula' },
+    { key: 'Developer / Peroxide', type: 'developer' },
+    { key: 'Application Method', type: 'plain' },
+    { key: 'Processing Time', type: 'plain' },
+    { key: 'Toner Recommendation', type: 'toner' },
+    { key: 'Important Warnings', type: 'warning' },
+  ];
+
+  const body = document.getElementById('resultsBody');
+  body.innerHTML = '';
+
+  SECTIONS.forEach(s => {
+    const rx = new RegExp(`\\*\\*${s.key.replace('/','\/')}\\*\\*([\\s\\S]*?)(?=\\*\\*[A-Z]|$)`, 'i');
+    const m = text.match(rx);
+    if (!m) return;
+    const raw = m[1].trim();
+    if (!raw) return;
+
+    const sec = document.createElement('div');
+    sec.className = 'rb-section';
+    sec.innerHTML = `<div class="rb-label">${s.key}</div>` + renderBlock(raw, s.type);
+    body.appendChild(sec);
+  });
+
+  show('resultsCard');
+  document.getElementById('resultsCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function renderBlock(raw, type) {
+  if (type === 'formula') return renderFormula(raw);
+  if (type === 'developer') return renderDeveloper(raw);
+  if (type === 'warning') return `<div class="warn-box rb-text">${md(raw)}</div>`;
+  if (type === 'toner') return `<div class="toner-box rb-text">${md(raw)}</div>`;
+  return `<div class="rb-text">${md(raw)}</div>`;
+}
+
+function renderFormula(raw) {
+  const lines = raw.split('\n').map(l => l.trim()).filter(l => l && !/^[-*]\s*$/.test(l));
+  let html = '<div class="formula-box">';
+  lines.forEach(line => {
+    const clean = line.replace(/^[-•*]\s*/, '');
+    // Try to split on colon for label:value
+    const colon = clean.indexOf(':');
+    if (colon > 0) {
+      const label = clean.slice(0, colon).trim();
+      const val = clean.slice(colon + 1).trim();
+      html += `<div class="formula-row"><span class="fr-label">${sanitize(label)}</span><span class="fr-code">${sanitize(val)}</span></div>`;
+    } else {
+      html += `<div class="formula-row"><span class="fr-label">${sanitize(clean)}</span></div>`;
+    }
+  });
+  html += '</div>';
+  return html;
+}
+
+function renderDeveloper(raw) {
+  const volM = raw.match(/(\d+)\s*vol/i);
+  const pctM = raw.match(/(\d+(?:\.\d+)?)\s*%/);
+  let badge = '';
+  if (volM) {
+    const pctStr = pctM ? ` / ${pctM[1]}%` : '';
+    badge = `<span class="dev-badge">${volM[1]}vol${pctStr} Developer</span>`;
+  }
+  return `<div class="rb-text">${md(raw)}</div>${badge}`;
+}
+
+// ─── Helpers ───
+function md(text) {
+  return text
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+    .replace(/\n/g, '<br>');
+}
+
+function sanitize(str) {
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function show(id) { document.getElementById(id).style.display = ''; }
+function hide(id) { document.getElementById(id).style.display = 'none'; }
+
+function setLoading(on) {
+  document.getElementById('loadingCard').classList.toggle('visible', on);
+  document.getElementById('analyseBtn').disabled = on;
+}
+
+function resetAll() {
+  photos = { current: null, desired: null };
+  selBrand = null;
+
+  ['current','desired'].forEach(t => {
+    const zone = document.getElementById('zone-' + t);
+    const img = zone.querySelector('img');
+    if (img) img.remove();
+    zone.classList.remove('filled');
+    const fi = document.getElementById('file-' + t);
+    fi.value = '';
+  });
+
+  document.querySelectorAll('.brand-pill').forEach(p => p.classList.remove('active'));
+  document.getElementById('brandDetail').classList.remove('visible');
+
+  hide('resultsCard');
+  hide('errorCard');
+  hide('resetBtn');
+  hide('disclaimer');
+
+  document.getElementById('analyseBtn').disabled = true;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+</script>
+
+</body>
+</html>
